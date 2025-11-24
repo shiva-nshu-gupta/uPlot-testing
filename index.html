@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vertical Line Interpolation Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          "Oxygen", "Ubuntu", "Cantarell", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 30px 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      h1 {
+        font-size: 2.5em;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        font-size: 1.1em;
+        opacity: 0.95;
+      }
+
+      .main-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px 30px;
+      }
+
+      .card-header h2 {
+        font-size: 1.3em;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      .card-content {
+        padding: 30px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      label {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95em;
+      }
+
+      input[type="range"],
+      input[type="number"],
+      select {
+        padding: 12px 15px;
+        border: 2px solid #e1e8ed;
+        border-radius: 6px;
+        font-size: 0.95em;
+        background: white;
+      }
+
+      input[type="range"] {
+        cursor: pointer;
+        height: 8px;
+      }
+
+      button {
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95em;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .info-panel {
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.08),
+          rgba(118, 75, 162, 0.08)
+        );
+        border-left: 4px solid #667eea;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+      }
+
+      .info-panel h3 {
+        color: #667eea;
+        margin-bottom: 15px;
+      }
+
+      .info-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: white;
+        border-radius: 6px;
+        border-left: 3px solid #667eea;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .info-value {
+        color: #667eea;
+        font-weight: 700;
+      }
+
+      .charts-section {
+        margin: 40px 0;
+      }
+
+      .charts-title {
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+      }
+
+      .charts-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .chart-wrapper {
+        border-radius: 10px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .chart-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 12px 15px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9em;
+      }
+
+      .chart-canvas {
+        width: 100%;
+        height: 350px;
+        display: block;
+      }
+
+      .section-title {
+        font-size: 1.2em;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-top: 40px;
+        margin-bottom: 20px;
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .data-table thead {
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1),
+          rgba(118, 75, 162, 0.1)
+        );
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .data-table th {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 2px solid #667eea;
+      }
+
+      .data-table td {
+        padding: 10px 15px;
+        border-bottom: 1px solid #e1e8ed;
+        color: #555;
+      }
+
+      .data-table tbody tr:hover {
+        background: #f8f9fa;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .chart-canvas {
+          height: 400px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📊 Vertical Line Interpolation Demo</h1>
+        <p class="subtitle">
+          Synchronized visualization across different sampling rates
+        </p>
+      </div>
+
+      <div class="main-card">
+        <div class="card-header">
+          <h2>🎯 Interactive Demo</h2>
+          <p>
+            Adjust the vertical line and watch it align perfectly across both
+            charts
+          </p>
+        </div>
+
+        <div class="card-content">
+          <div class="controls">
+            <div class="control-group">
+              <label>Vertical Line Position (seconds)</label>
+              <input
+                type="range"
+                id="verticalLineSlider"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0.5"
+              />
+              <input
+                type="number"
+                id="verticalLineValue"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0.5"
+              />
+            </div>
+
+            <div class="control-group">
+              <label>File 1 Sampling Rate (Hz)</label>
+              <select id="file1Rate">
+                <option value="4000">4000 Hz</option>
+                <option value="2000">2000 Hz</option>
+                <option value="1000">1000 Hz</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>File 2 Sampling Rate (Hz)</label>
+              <select id="file2Rate">
+                <option value="1000">1000 Hz</option>
+                <option value="2000">2000 Hz</option>
+                <option value="4000">4000 Hz</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <button onclick="regenerateData()">Regenerate Data</button>
+            </div>
+          </div>
+
+          <div class="info-panel">
+            <h3>📍 Analysis</h3>
+            <div class="info-content">
+              <div class="info-item">
+                <span class="info-label">Position (Time):</span>
+                <span class="info-value" id="infoTime">0.500 sec</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">File 1 Samples:</span>
+                <span class="info-value" id="infoFile1">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">File 1 Position:</span>
+                <span class="info-value" id="infoFile1Interp">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">File 2 Samples:</span>
+                <span class="info-value" id="infoFile2">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">File 2 Position:</span>
+                <span class="info-value" id="infoFile2Interp">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-section">
+            <div class="charts-title">📊 Real-Time Charts</div>
+            <div class="charts-container">
+              <div class="chart-wrapper">
+                <div class="chart-header">
+                  File 1 - <span id="file1RateDisplay">4000</span> Hz Sampling
+                </div>
+                <canvas id="chart1" class="chart-canvas"></canvas>
+              </div>
+
+              <div class="chart-wrapper">
+                <div class="chart-header">
+                  File 2 - <span id="file2RateDisplay">1000</span> Hz Sampling
+                </div>
+                <canvas id="chart2" class="chart-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">📋 Sample Data Reference</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time (sec)</th>
+                <th>File 1 Value</th>
+                <th>File 1 Index</th>
+                <th>File 2 Value</th>
+                <th>File 2 Index</th>
+              </tr>
+            </thead>
+            <tbody id="dataTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { linearInterpolate } from "./linearInterpolation.js";
+
+      let state = {
+        verticalLineTime: 0.5,
+        file1Data: null,
+        file2Data: null,
+        file1Rate: 4000,
+        file2Rate: 1000,
+      };
+
+      function generateData(rate, duration = 1) {
+        const samples = Math.floor(rate * duration);
+        const times = [];
+        const values = [];
+
+        for (let i = 0; i < samples; i++) {
+          times.push(i / rate);
+          values.push(10 + 5 * Math.sin(2 * Math.PI * 5 * (i / rate)));
+        }
+
+        return { times, values };
+      }
+
+      function findAdjacentSamples(targetTime, times) {
+        let leftIdx = -1;
+        let rightIdx = -1;
+
+        for (let i = 0; i < times.length; i++) {
+          if (times[i] <= targetTime) {
+            leftIdx = i;
+          }
+          if (times[i] >= targetTime && rightIdx === -1) {
+            rightIdx = i;
+          }
+        }
+
+        if (leftIdx === rightIdx) {
+          return { leftIdx, rightIdx, isExact: true };
+        }
+
+        return { leftIdx, rightIdx, isExact: false };
+      }
+
+      function getInterpolatedPosition(targetTime, times) {
+        const adjacent = findAdjacentSamples(targetTime, times);
+
+        if (adjacent.isExact) {
+          return {
+            position: adjacent.leftIdx,
+            leftIdx: adjacent.leftIdx,
+            rightIdx: adjacent.rightIdx,
+            isInterpolated: false,
+          };
+        }
+
+        if (adjacent.leftIdx === -1 || adjacent.rightIdx === -1) {
+          const idx =
+            adjacent.leftIdx >= 0 ? adjacent.leftIdx : adjacent.rightIdx;
+          return {
+            position: idx,
+            leftIdx: idx,
+            rightIdx: idx,
+            isInterpolated: false,
+          };
+        }
+
+        const t1 = times[adjacent.leftIdx];
+        const t2 = times[adjacent.rightIdx];
+        const pos1 = adjacent.leftIdx;
+        const pos2 = adjacent.rightIdx;
+
+        const interpolatedPos = linearInterpolate(
+          t1,
+          pos1,
+          t2,
+          pos2,
+          targetTime
+        );
+
+        return {
+          position: interpolatedPos,
+          leftIdx: adjacent.leftIdx,
+          rightIdx: adjacent.rightIdx,
+          isInterpolated: true,
+          t1,
+          t2,
+          pos1,
+          pos2,
+        };
+      }
+
+      function createChartWithVerticalLine(canvasId, times, values, rate) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        const padding = 60;
+        const width = canvas.width - 2 * padding;
+        const height = canvas.height - 2 * padding;
+
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const valRange = maxVal - minVal || 1;
+
+        const minTime = times[0];
+        const maxTime = times[times.length - 1];
+        const timeRange = maxTime - minTime || 1;
+
+        // Draw grid
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 10; i++) {
+          const x = padding + (width / 10) * i;
+          const y = padding + (height / 10) * i;
+          ctx.beginPath();
+          ctx.moveTo(x, padding);
+          ctx.lineTo(x, padding + height);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(padding, y);
+          ctx.lineTo(padding + width, y);
+          ctx.stroke();
+        }
+
+        // Draw axes
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, padding + height);
+        ctx.lineTo(padding + width, padding + height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, padding + height);
+        ctx.stroke();
+
+        // Draw data line
+        ctx.strokeStyle = "#2196F3";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < values.length; i++) {
+          const x = padding + ((times[i] - minTime) / timeRange) * width;
+          const y =
+            padding + height - ((values[i] - minVal) / valRange) * height;
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+
+        // Draw sample points
+        ctx.fillStyle = "#2196F3";
+        for (let i = 0; i < values.length; i++) {
+          const x = padding + ((times[i] - minTime) / timeRange) * width;
+          const y =
+            padding + height - ((values[i] - minVal) / valRange) * height;
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+
+        // Draw vertical line
+        if (state.verticalLineTime !== undefined) {
+          const verticalX =
+            padding + ((state.verticalLineTime - minTime) / timeRange) * width;
+
+          ctx.strokeStyle = "#FF5722";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(verticalX, padding);
+          ctx.lineTo(verticalX, padding + height);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#FF5722";
+          ctx.font = "bold 12px Arial";
+          ctx.fillText(
+            `${state.verticalLineTime.toFixed(4)}s`,
+            verticalX - 30,
+            padding - 10
+          );
+        }
+
+        // Axis labels
+        ctx.fillStyle = "#666";
+        ctx.font = "11px Arial";
+        ctx.textAlign = "center";
+
+        for (let i = 0; i <= 5; i++) {
+          const x = padding + (width / 5) * i;
+          const time = minTime + (timeRange / 5) * i;
+          ctx.fillText(time.toFixed(3), x, padding + height + 20);
+        }
+
+        ctx.textAlign = "right";
+        for (let i = 0; i <= 5; i++) {
+          const y = padding + height - (height / 5) * i;
+          const value = minVal + (valRange / 5) * i;
+          ctx.fillText(value.toFixed(1), padding - 10, y + 4);
+        }
+
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Time (s)", canvas.width / 2, canvas.height - 10);
+
+        ctx.save();
+        ctx.translate(15, canvas.height / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillText("Value", 0, 0);
+        ctx.restore();
+      }
+
+      function render() {
+        createChartWithVerticalLine(
+          "chart1",
+          state.file1Data.times,
+          state.file1Data.values,
+          state.file1Rate
+        );
+        createChartWithVerticalLine(
+          "chart2",
+          state.file2Data.times,
+          state.file2Data.values,
+          state.file2Rate
+        );
+
+        const file1Interp = getInterpolatedPosition(
+          state.verticalLineTime,
+          state.file1Data.times
+        );
+        const file2Interp = getInterpolatedPosition(
+          state.verticalLineTime,
+          state.file2Data.times
+        );
+
+        updateInfoPanel(file1Interp, file2Interp);
+        updateDataTable();
+      }
+
+      function updateInfoPanel(file1Interp, file2Interp) {
+        document.getElementById("infoTime").textContent =
+          state.verticalLineTime.toFixed(4) + " sec";
+
+        if (file1Interp.leftIdx === file1Interp.rightIdx) {
+          document.getElementById(
+            "infoFile1"
+          ).textContent = `Sample ${file1Interp.leftIdx} (exact)`;
+          document.getElementById(
+            "infoFile1Interp"
+          ).textContent = `${file1Interp.position.toFixed(2)}`;
+        } else {
+          document.getElementById(
+            "infoFile1"
+          ).textContent = `${file1Interp.leftIdx} → ${file1Interp.rightIdx}`;
+          document.getElementById(
+            "infoFile1Interp"
+          ).textContent = `${file1Interp.position.toFixed(2)}`;
+        }
+
+        if (file2Interp.leftIdx === file2Interp.rightIdx) {
+          document.getElementById(
+            "infoFile2"
+          ).textContent = `Sample ${file2Interp.leftIdx} (exact)`;
+          document.getElementById(
+            "infoFile2Interp"
+          ).textContent = `${file2Interp.position.toFixed(2)}`;
+        } else {
+          document.getElementById(
+            "infoFile2"
+          ).textContent = `${file2Interp.leftIdx} → ${file2Interp.rightIdx}`;
+          document.getElementById(
+            "infoFile2Interp"
+          ).textContent = `${file2Interp.position.toFixed(2)}`;
+        }
+      }
+
+      function updateDataTable() {
+        const tbody = document.getElementById("dataTable");
+        tbody.innerHTML = "";
+
+        const maxLen = Math.max(
+          state.file1Data.times.length,
+          state.file2Data.times.length
+        );
+
+        for (let i = 0; i < Math.min(maxLen, 20); i++) {
+          const row = document.createElement("tr");
+
+          const time1 =
+            i < state.file1Data.times.length
+              ? state.file1Data.times[i].toFixed(4)
+              : "-";
+          const val1 =
+            i < state.file1Data.values.length
+              ? state.file1Data.values[i].toFixed(2)
+              : "-";
+          const time2 =
+            i < state.file2Data.times.length
+              ? state.file2Data.times[i].toFixed(4)
+              : "-";
+          const val2 =
+            i < state.file2Data.values.length
+              ? state.file2Data.values[i].toFixed(2)
+              : "-";
+
+          row.innerHTML = `<td>${time1}</td><td>${val1}</td><td>${i}</td><td>${val2}</td><td>${i}</td>`;
+          tbody.appendChild(row);
+        }
+      }
+
+      document
+        .getElementById("verticalLineSlider")
+        .addEventListener("input", (e) => {
+          state.verticalLineTime = parseFloat(e.target.value);
+          document.getElementById("verticalLineValue").value =
+            state.verticalLineTime.toFixed(3);
+          render();
+        });
+
+      document
+        .getElementById("verticalLineValue")
+        .addEventListener("change", (e) => {
+          state.verticalLineTime = parseFloat(e.target.value);
+          document.getElementById("verticalLineSlider").value =
+            state.verticalLineTime;
+          render();
+        });
+
+      document.getElementById("file1Rate").addEventListener("change", (e) => {
+        state.file1Rate = parseInt(e.target.value);
+        document.getElementById("file1RateDisplay").textContent =
+          state.file1Rate;
+        state.file1Data = generateData(state.file1Rate);
+        render();
+      });
+
+      document.getElementById("file2Rate").addEventListener("change", (e) => {
+        state.file2Rate = parseInt(e.target.value);
+        document.getElementById("file2RateDisplay").textContent =
+          state.file2Rate;
+        state.file2Data = generateData(state.file2Rate);
+        render();
+      });
+
+      window.regenerateData = function () {
+        state.file1Data = generateData(state.file1Rate);
+        state.file2Data = generateData(state.file2Rate);
+        render();
+      };
+
+      state.file1Data = generateData(state.file1Rate);
+      state.file2Data = generateData(state.file2Rate);
+      render();
+    </script>
+  </body>
+</html>
